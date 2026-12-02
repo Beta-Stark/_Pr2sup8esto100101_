@@ -440,6 +440,18 @@
             </div>
           </div>
 
+          <!-- Disponible Real por Cuenta en Pantalla Principal -->
+          <div class="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm space-y-3">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <i data-lucide="wallet" class="w-4 h-4 text-emerald-500"></i>
+                <h3 class="text-xs sm:text-sm font-bold">Montos Disponibles por Cuenta</h3>
+              </div>
+              <button id="dashGoAccountsBtn" type="button" class="text-xs font-semibold text-emerald-600 dark:text-emerald-400 hover:underline">Administrar cuentas</button>
+            </div>
+            <div id="dashboardAccountsStrip" class="grid grid-cols-2 lg:grid-cols-4 gap-2.5"></div>
+          </div>
+
           <!-- NEW: Safe Daily Spend + Ant Expenses + Pending Bills Strip -->
           <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
             <div class="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm flex items-start gap-3">
@@ -934,10 +946,16 @@
                   <h4 class="font-bold text-sm sm:text-base">Proyección Manual de Pagos</h4>
                   <p class="text-xs text-slate-500 dark:text-slate-400">Ingresa el monto, la tasa de interés y el plazo para generar la tabla completa.</p>
                 </div>
-                <button id="printManualProjBtn" type="button" class="flex items-center gap-1.5 px-4 py-2 rounded-xl bg-violet-600 hover:bg-violet-700 text-white text-xs font-bold shadow-sm transition-colors">
-                  <i data-lucide="printer" class="w-4 h-4"></i>
-                  <span>Generar PDF</span>
-                </button>
+                <div class="flex items-center gap-2 flex-wrap">
+                  <button id="saveManualProjBtn" type="button" class="flex items-center gap-1.5 px-3.5 py-2 rounded-xl theme-btn text-white text-xs font-bold transition-colors">
+                    <i data-lucide="bookmark-plus" class="w-4 h-4"></i>
+                    <span>Guardar para seguimiento mensual</span>
+                  </button>
+                  <button id="printManualProjBtn" type="button" class="flex items-center gap-1.5 px-4 py-2 rounded-xl bg-violet-600 hover:bg-violet-700 text-white text-xs font-bold shadow-sm transition-colors">
+                    <i data-lucide="printer" class="w-4 h-4"></i>
+                    <span>Generar PDF</span>
+                  </button>
+                </div>
               </div>
 
               <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
@@ -1568,10 +1586,11 @@
   <div id="iouModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/70 glass-card">
     <div class="w-full max-w-md rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-2xl overflow-hidden animate-fade">
       <div class="flex items-center justify-between px-5 py-4 border-b border-slate-200 dark:border-slate-800">
-        <h3 class="font-bold text-base">Registrar Préstamo Personal</h3>
+        <h3 id="iouModalTitle" class="font-bold text-base">Registrar Préstamo Personal</h3>
         <button id="closeIouModalBtn" type="button" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800"><i data-lucide="x" class="w-4 h-4"></i></button>
       </div>
       <form id="iouForm" class="p-5 space-y-4">
+        <input type="hidden" id="iouEditId" />
         <div class="grid grid-cols-2 gap-3">
           <div>
             <label for="iouDirection" class="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1">Tipo</label>
@@ -1636,7 +1655,7 @@
           <label for="iouNote" class="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1">Motivo y detalle del acuerdo</label>
           <input id="iouNote" type="text" required placeholder="Ej. Repuesto PC, préstamo en 2 pagos quincenales..." class="w-full px-3 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
         </div>
-        <label class="flex items-center gap-2 text-xs text-slate-600 dark:text-slate-300 cursor-pointer">
+        <label id="iouLogInitialWrap" class="flex items-center gap-2 text-xs text-slate-600 dark:text-slate-300 cursor-pointer">
           <input id="iouLogInitialTx" type="checkbox" checked class="rounded text-emerald-500 focus:ring-emerald-500" />
           <span>Registrar movimiento inicial detallado en Movimientos</span>
         </label>
@@ -1657,9 +1676,15 @@
       </div>
       <form id="iouPayForm" class="p-5 space-y-4">
         <input type="hidden" id="iouPayId" />
-        <div>
-          <label for="iouPayAmount" class="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1">Monto recibido / pagado</label>
-          <input id="iouPayAmount" type="number" inputmode="decimal" step="0.01" min="0.01" required class="w-full px-3 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm font-bold focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label for="iouPayAmount" class="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1">Monto recibido / pagado</label>
+            <input id="iouPayAmount" type="number" inputmode="decimal" step="0.01" min="0.01" required class="w-full px-3 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm font-bold focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+          </div>
+          <div>
+            <label for="iouPayDate" class="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1">Fecha de pago</label>
+            <input id="iouPayDate" type="date" required class="w-full px-3 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+          </div>
         </div>
         <div>
           <label for="iouPayNote" class="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1">Nota / Referencia del abono (opcional)</label>
@@ -2678,11 +2703,39 @@
           }
         });
 
-        const balance = income - expense;
-        const effectiveSavings = Math.max(0, balance + savingsExp);
+        const accBals = computeAccountBalances();
+        let totalLiquidAvailable = 0;
+        (state.accounts || []).forEach(a => {
+          if (a.type !== 'credit') totalLiquidAvailable += (Number(accBals[a.id]) || 0);
+        });
+
+        const monthNetFlow = Number((income - expense).toFixed(2));
+        const effectiveSavings = Math.max(0, monthNetFlow + savingsExp);
         const savingsRate = income > 0 ? Math.round((effectiveSavings / income) * 100) : 0;
 
-        document.getElementById('kpiBalance').textContent = fmtMoney(balance);
+        document.getElementById('kpiBalance').textContent = fmtMoney(totalLiquidAvailable);
+        const balSubEl = document.getElementById('kpiBalanceSub');
+        if (balSubEl) {
+          balSubEl.textContent = `Flujo del periodo: ${monthNetFlow >= 0 ? '+' : ''}${fmtMoney(monthNetFlow)}`;
+        }
+
+        // Render live per-account available breakdown on main screen
+        const dashAccStrip = document.getElementById('dashboardAccountsStrip');
+        if (dashAccStrip) {
+          dashAccStrip.innerHTML = (state.accounts || []).map(a => {
+            const bal = Number(accBals[a.id]) || 0;
+            const isCredit = a.type === 'credit';
+            const limit = Number(a.limit) || 0;
+            const creditAvail = Math.max(0, limit - Math.max(0, bal));
+            return `<div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/70 dark:border-slate-700/60">
+              <p class="text-[11px] font-semibold text-slate-500 dark:text-slate-400 truncate">${escapeHtml(a.name)}</p>
+              <p class="text-sm sm:text-base font-extrabold mt-0.5 ${isCredit ? (bal > 0 ? 'text-amber-600 dark:text-amber-400' : 'text-emerald-500') : (bal < 0 ? 'text-rose-500' : 'text-slate-900 dark:text-white')}">
+                ${isCredit ? fmtMoney(creditAvail) : fmtMoney(bal)}
+              </p>
+              <p class="text-[10px] text-slate-400 mt-0.5 truncate">${isCredit ? 'Disp. TC · Usado: ' + fmtMoney(Math.max(0, bal)) : (bal < 0 ? 'Saldo negativo' : 'Disponible')}</p>
+            </div>`;
+          }).join('');
+        }
         document.getElementById('kpiIncome').textContent = fmtMoney(income);
         document.getElementById('kpiIncomeCount').textContent = `${incCount} ${incCount === 1 ? 'ingreso' : 'ingresos'}`;
         document.getElementById('kpiExpense').textContent = fmtMoney(expense);
@@ -2704,7 +2757,9 @@
         }
         const cap = Math.max(0, Number(state.monthlyExpenseCap) || 0);
         const activeCap = cap > 0 ? cap : (income > 0 ? income : 0);
-        const remainingSpendable = Math.max(0, activeCap - expense);
+        const remainingSpendable = activeCap > 0
+          ? Math.max(0, activeCap - expense)
+          : Math.max(0, totalLiquidAvailable);
         const safeDaily = daysLeft > 0 ? remainingSpendable / daysLeft : 0;
 
         // Update Monthly Cap Card & Notifications
@@ -2797,7 +2852,7 @@
         } else if (savPct >= 20 && wantsPct <= 35) {
           ruleBadge.textContent = 'Excelente equilibrio';
           ruleBadge.className = 'text-xs font-semibold px-2.5 py-1 rounded-full bg-emerald-500/15 text-emerald-600 dark:text-emerald-400';
-        } else if (balance >= 0) {
+        } else if (monthNetFlow >= 0) {
           ruleBadge.textContent = 'Ajustable';
           ruleBadge.className = 'text-xs font-semibold px-2.5 py-1 rounded-full bg-amber-500/15 text-amber-600 dark:text-amber-400';
         } else {
@@ -2836,7 +2891,7 @@
         let score = 0;
         if (income > 0 || expense > 0) {
           score = 35;
-          if (balance >= 0) score += 20;
+          if (monthNetFlow >= 0) score += 20;
           score += Math.min(25, Math.round(savingsRate * 1.25));
           const overCount = alerts.filter(a => a.over).length;
           score += Math.max(0, 20 - overCount * 7);
@@ -3172,7 +3227,8 @@
 
             <div>
               <p class="text-[11px] uppercase tracking-wider text-slate-400">${isCredit ? 'Saldo utilizado (por pagar)' : 'Saldo actual'}</p>
-              <p class="text-xl font-extrabold mt-0.5 ${isCredit ? (bal > 0 ? 'text-amber-600 dark:text-amber-400' : 'text-emerald-500') : (bal < 0 ? 'text-rose-500' : 'text-slate-900 dark:text-white')}">${fmtMoney(Math.max(0, isCredit ? bal : bal))}</p>
+              <p class="text-xl font-extrabold mt-0.5 ${isCredit ? (bal > 0 ? 'text-amber-600 dark:text-amber-400' : 'text-emerald-500') : (bal < 0 ? 'text-rose-500' : 'text-slate-900 dark:text-white')}">${fmtMoney(isCredit ? Math.max(0, bal) : bal)}</p>
+              ${isCredit ? `<p class="text-[11px] text-emerald-600 dark:text-emerald-400 font-semibold mt-0.5">Disponible: ${fmtMoney(Math.max(0, limit - Math.max(0, bal)))}</p>` : ''}
             </div>
 
             ${isCredit ? `<div class="space-y-1.5 pt-1 border-t border-slate-100 dark:border-slate-800">
@@ -3473,6 +3529,8 @@
 
       document.getElementById('goToTransactionsBtn').addEventListener('click', () => setView('transactions'));
       document.getElementById('goToAccountsQuickBtn').addEventListener('click', () => setView('accounts'));
+      const dashGoAcc = document.getElementById('dashGoAccountsBtn');
+      if (dashGoAcc) dashGoAcc.addEventListener('click', () => setView('accounts'));
 
       document.getElementById('monthFilter').addEventListener('change', e => {
         selectedMonth = e.target.value;
@@ -4226,7 +4284,10 @@
                 <h4 class="font-bold text-sm mt-1.5 truncate">${escapeHtml(item.person)}</h4>
                 <p class="text-xs text-slate-500 dark:text-slate-400 truncate">${escapeHtml(item.note)}</p>
               </div>
-              <button data-del-iou="${item.id}" type="button" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-500" title="Eliminar"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+              <div class="flex items-center gap-1 shrink-0">
+                <button data-edit-iou="${item.id}" type="button" class="p-1.5 rounded-lg text-slate-400 hover:text-emerald-500 hover:bg-emerald-500/10" title="Editar datos de la deuda"><i data-lucide="pencil" class="w-4 h-4"></i></button>
+                <button data-del-iou="${item.id}" type="button" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-500 hover:bg-rose-500/10" title="Eliminar"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+              </div>
             </div>
             <div>
               <div class="flex justify-between text-xs font-semibold mb-1">
@@ -4252,11 +4313,11 @@
                 </div>`;
               }).join('')}
             </div>` : ''}
-            <div class="flex items-center justify-between gap-2 pt-1">
+            <div class="flex items-center justify-between gap-2 pt-1 flex-wrap">
               <button data-pdf-iou="${item.id}" type="button" class="px-2.5 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs font-semibold flex items-center gap-1">
-                <i data-lucide="printer" class="w-3.5 h-3.5"></i><span>PDF Estado</span>
+                <i data-lucide="file-text" class="w-3.5 h-3.5"></i><span>Estado de Cuenta PDF</span>
               </button>
-              ${!settled ? `<button data-pay-iou="${item.id}" type="button" class="px-3 py-1.5 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-700 dark:text-emerald-300 text-xs font-bold">+ Abonar / Liquidar</button>` : '<span class="text-xs font-bold text-emerald-500">Saldado</span>'}
+              ${!settled ? `<button data-pay-iou="${item.id}" type="button" class="px-3 py-1.5 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-700 dark:text-emerald-300 text-xs font-bold">+ Registrar Pago</button>` : '<span class="text-xs font-bold text-emerald-500">Saldado</span>'}
             </div>
           </div>`;
         }).join('');
@@ -4274,14 +4335,37 @@
         });
       });
 
-      document.getElementById('openIouModalBtn').addEventListener('click', () => {
+      function openIouModal(editItem = null) {
         document.getElementById('iouForm').reset();
         populateAccountSelects();
-        const nextWeek = new Date(Date.now() + 7 * 86400000).toISOString().slice(0, 10);
-        document.getElementById('iouDueDate').value = nextWeek;
-        document.getElementById('iouLogInitialTx').checked = true;
+        if (editItem) {
+          document.getElementById('iouModalTitle').textContent = 'Editar Préstamo / Deuda Personal';
+          document.getElementById('iouEditId').value = editItem.id;
+          document.getElementById('iouDirection').value = editItem.direction || 'owed_to_me';
+          document.getElementById('iouDueDate').value = editItem.dueDate || FluxoDateUtils.getLocalTodayStr();
+          document.getElementById('iouPerson').value = editItem.person || '';
+          document.getElementById('iouTotal').value = editItem.principal || editItem.total || 0;
+          document.getElementById('iouMonths').value = editItem.months || 1;
+          document.getElementById('iouRate').value = editItem.rate || 0;
+          document.getElementById('iouCategory').value = editItem.category || 'Préstamo Personal';
+          document.getElementById('iouPriority').value = editItem.priority || 'Media';
+          if (editItem.accountId) document.getElementById('iouAccount').value = editItem.accountId;
+          document.getElementById('iouNote').value = editItem.note || '';
+          document.getElementById('iouLogInitialWrap').classList.add('hidden');
+          document.getElementById('iouLogInitialTx').checked = false;
+        } else {
+          document.getElementById('iouModalTitle').textContent = 'Registrar Préstamo Personal';
+          document.getElementById('iouEditId').value = '';
+          const nextWeek = new Date(Date.now() + 7 * 86400000).toISOString().slice(0, 10);
+          document.getElementById('iouDueDate').value = nextWeek;
+          document.getElementById('iouLogInitialWrap').classList.remove('hidden');
+          document.getElementById('iouLogInitialTx').checked = true;
+        }
+        updateIouCalcPreview();
         document.getElementById('iouModal').classList.remove('hidden');
-      });
+      }
+
+      document.getElementById('openIouModalBtn').addEventListener('click', () => openIouModal(null));
       document.getElementById('closeIouModalBtn').addEventListener('click', () => document.getElementById('iouModal').classList.add('hidden'));
       document.getElementById('cancelIouModalBtn').addEventListener('click', () => document.getElementById('iouModal').classList.add('hidden'));
       document.getElementById('iouForm').addEventListener('submit', e => {
@@ -4300,6 +4384,31 @@
         const priority = document.getElementById('iouPriority').value || 'Media';
         const accId = document.getElementById('iouAccount').value || (state.accounts[0] ? state.accounts[0].id : 'acc_bank');
         const logInit = document.getElementById('iouLogInitialTx').checked;
+
+        const editId = (document.getElementById('iouEditId').value || '').trim();
+        if (editId) {
+          const existing = state.ious.find(x => x.id === editId);
+          if (existing) {
+            existing.direction = dir;
+            existing.person = person;
+            existing.category = category;
+            existing.priority = priority;
+            existing.accountId = accId;
+            existing.note = note;
+            existing.principal = principal;
+            existing.months = months;
+            existing.rate = rate;
+            existing.monthlyInstallment = Number(monthlyInstallment.toFixed(2));
+            existing.total = total;
+            existing.dueDate = dueDate;
+          }
+          state.isDemo = false;
+          saveState();
+          document.getElementById('iouModal').classList.add('hidden');
+          renderAll();
+          showToast('Datos de la deuda actualizados');
+          return;
+        }
 
         state.ious.unshift({
           id: 'iou_' + Date.now(),
@@ -4351,8 +4460,18 @@
           document.getElementById('iouPayId').value = item.id;
           document.getElementById('iouPayTitle').textContent = `Abono · ${item.person}`;
           document.getElementById('iouPayAmount').value = rem.toFixed(2);
+          const pdEl = document.getElementById('iouPayDate');
+          if (pdEl) pdEl.value = FluxoDateUtils.getLocalTodayStr();
+          const pnEl = document.getElementById('iouPayNote');
+          if (pnEl) pnEl.value = '';
           document.getElementById('iouPayCreateTx').checked = true;
           document.getElementById('iouPayModal').classList.remove('hidden');
+          return;
+        }
+        const editIouBtn = e.target.closest('[data-edit-iou]');
+        if (editIouBtn) {
+          const item = state.ious.find(x => x.id === editIouBtn.dataset.editIou);
+          if (item) openIouModal(item);
           return;
         }
         const pdfPayBtn = e.target.closest('[data-pdf-ioupay]');
@@ -4393,7 +4512,7 @@
         if (!item || amt <= 0) return;
 
         item.paid = (Number(item.paid) || 0) + amt;
-        const todayPay = FluxoDateUtils.getLocalTodayStr();
+        const todayPay = (document.getElementById('iouPayDate') && document.getElementById('iouPayDate').value) || FluxoDateUtils.getLocalTodayStr();
         if (!Array.isArray(item.payments)) item.payments = [];
         const newPayRec = { date: todayPay, amount: amt, note: payNote };
         item.payments.push(newPayRec);
@@ -5724,7 +5843,7 @@
         const bals = computeAccountBalances();
         let liquidTotal = 0;
         (state.accounts || []).filter(a => a.type !== 'credit').forEach(a => {
-          liquidTotal += Math.max(0, bals[a.id] || 0);
+          liquidTotal += (Number(bals[a.id]) || 0);
         });
         const monthlyBaseline = cap > 0 ? cap : (exp > 0 ? exp : 3000);
         const dailyBurn = monthlyBaseline / 30;
@@ -5940,6 +6059,32 @@
           ? `fluxo_comprobante_${item.person.toLowerCase().replace(/[^a-z0-9]+/g, '_')}_${pay.date}.html`
           : `fluxo_estado_${item.person.toLowerCase().replace(/[^a-z0-9]+/g, '_')}.html`;
         openReportPreview(isSingleReceipt ? `Comprobante de Abono · ${item.person}` : `Estado de Préstamo · ${item.person}`, fname);
+      }
+
+      // Save Manual Projection directly into Monthly Debt Tracker (Tab 2)
+      const saveManBtn = document.getElementById('saveManualProjBtn');
+      if (saveManBtn) {
+        saveManBtn.addEventListener('click', () => {
+          const d = computeManualProjectionData();
+          if (d.P <= 0) { showToast('Ingresa un monto mayor a 0'); return; }
+          const newDebt = {
+            id: 'dt_' + Date.now(),
+            name: d.name || 'Préstamo Guardado',
+            category: 'Préstamo Bancario',
+            priority: 'Media',
+            initialAmount: d.P,
+            annualRate: d.annualRate,
+            originalMonths: d.n,
+            startDate: FluxoDateUtils.getLocalTodayStr(),
+            payments: []
+          };
+          state.debtTrackers.unshift(newDebt);
+          selectedDebtTrackerId = newDebt.id;
+          state.isDemo = false;
+          saveState();
+          setProjMode('tracker');
+          showToast(`"${newDebt.name}" guardada para abonos mensuales`);
+        });
       }
 
       // Android Chrome 1-tap PWA Install Prompt
